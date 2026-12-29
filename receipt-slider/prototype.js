@@ -1,4 +1,4 @@
-import { React, DOM, Mobile, Picker } from "./mobile.js?v=6";
+import { React, DOM, Mobile, Picker } from "./mobile.js?v=7";
 const phone = document.querySelector("#phone");
 const phoneRoot = DOM.createRoot(phone);
 const narrow = matchMedia(
@@ -328,9 +328,15 @@ function desktop() {
     }
     qty.maxLength = 11;
     qty.inputMode = "decimal";
-    qty.style.setProperty("--digits", qty.value.length);
+    qty.parentElement.style.setProperty(
+      "--digits",
+      qty.value.replace(/[.,]/g, "").length,
+    );
     price.oninput = qty.oninput = () => {
-      qty.style.setProperty("--digits", qty.value.length);
+      qty.parentElement.style.setProperty(
+        "--digits",
+        qty.value.replace(/[.,]/g, "").length,
+      );
       resizeCounters();
       calculate();
     };

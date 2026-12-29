@@ -236,7 +236,7 @@
   height: 36px;
 }
 .count .pick {
-  width: 42%;
+  width: 72px;
   border-left: 1px solid #ececf2;
   border-radius: 0;
 }
@@ -324,19 +324,23 @@ body.mobile {
   text-overflow: ellipsis;
 }
 .line .count {
-  width: max-content;
+  --quantity-width: clamp(32px, calc(var(--digits, 1) * 9px + 4px), 104px);
+  --unit-width: 72px;
+  display: grid;
+  grid-template-columns: 26px var(--quantity-width) 26px var(--unit-width);
+  width: calc(56px + var(--quantity-width) + var(--unit-width));
+  min-width: calc(56px + var(--quantity-width) + var(--unit-width));
   padding: 0 2px;
   justify-self: start;
 }
-.count button:not(.pick) {
-  flex: 0 0 26px;
+.regular .count {
+  --unit-width: 0px;
 }
-.count input {
-  field-sizing: content;
-  min-width: 32px;
-  width: auto;
+.line .count input {
+  width: 100%;
+  min-width: 0;
   padding: 0 2px;
-  max-width: 104px;
+  background: transparent;
 }
 .count .pick {
   width: 72px;
@@ -431,10 +435,14 @@ body:not(.regular) :is(.units, #summary) {
 .combined {
   --button: 44px;
   --unit: 90px;
-  --number: clamp(48px, calc(var(--digits, 1) * 1ch + 5px), 106px);
+  --number: clamp(48px, calc(var(--digits, 1) * 10px + 5px), 106px);
   grid-template-columns: var(--button) var(--number) var(--button) var(--unit);
-  width: max-content;
-  flex: none;
+  --stepper-width: calc(
+    var(--button) + var(--number) + var(--button) + var(--unit)
+  );
+  width: var(--stepper-width);
+  min-width: var(--stepper-width);
+  flex: 0 0 var(--stepper-width);
   margin-left: auto;
   background: #f6f6f9;
   display: grid;
@@ -444,7 +452,7 @@ body:not(.regular) :is(.units, #summary) {
   color: #30313d;
 }
 .combined > button {
-  flex: 0 0 44px;
+  width: var(--button);
   height: 48px;
   font-size: 26px;
   font-weight: 400;
@@ -521,7 +529,7 @@ body:not(.regular) :is(.units, #summary) {
   .combined {
     --button: 32px;
     --unit: 76px;
-    --number: clamp(36px, calc(var(--digits, 1) * 1ch + 5px), 62px);
+    --number: clamp(36px, calc(var(--digits, 1) * 10px + 5px), 62px);
   }
   .combined .trigger {
     padding: 0 6px;
@@ -554,11 +562,6 @@ body:not(.regular) :is(.units, #summary) {
 }
 .wheel .open .rail {
   pointer-events: auto !important;
-}
-@supports not (field-sizing: content) {
-  .count input {
-    width: calc(var(--digits, 1) * 1ch + 6px);
-  }
 }
 .desktop #root,
 #toolbar {
@@ -596,6 +599,6 @@ body:not(.regular) :is(.units, #summary) {
 }
 @media (min-width: 371px) and (max-width: 389px) {
   .combined {
-    --number: clamp(48px, calc(var(--digits, 1) * 1ch + 5px), 96px);
+    --number: clamp(48px, calc(var(--digits, 1) * 10px + 5px), 96px);
   }
 }
