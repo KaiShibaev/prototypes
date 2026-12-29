@@ -285,7 +285,7 @@ export function Mobile({ standard: o }) {
   function H(lt, Z, ot, I, ut) {
     return Ot.createElement(Picker, {
       vertical: !0,
-      align: "right",
+      align: lt === "unit" ? "left" : "right",
       key: lt,
       label: Z,
       items: ot,
@@ -337,7 +337,7 @@ export function Mobile({ standard: o }) {
       }),
     it = Ot.createElement("input", {
       className: "quantity",
-      style: { "--digits": _.length },
+
       size: 1,
       "aria-label": "Количество",
       inputMode: "decimal",
@@ -414,7 +414,7 @@ export function Mobile({ standard: o }) {
               Ot.createElement("span", null, "Кол-во"),
               Ot.createElement(
                 "div",
-                { className: "combined" },
+                { className: "combined", style: { "--digits": _.length } },
                 P(-1),
                 it,
                 P(1),

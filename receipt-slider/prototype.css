@@ -311,8 +311,9 @@ body.mobile {
   --minimum: 1048px;
 }
 .regular .rows {
-  --columns: minmax(130px, 1fr) 208px 120px 120px 160px 92px 150px;
-  --minimum: 1080px;
+  --columns: minmax(130px, 1fr) 208px 120px 120px
+    calc(88px + var(--growth, 0px)) 92px 150px;
+  --minimum: calc(1008px + var(--growth, 0px));
 }
 .line {
   grid-template-columns: var(--columns);
@@ -428,9 +429,15 @@ body:not(.regular) :is(.units, #summary) {
   padding-right: 0;
 }
 .combined {
+  --button: 44px;
+  --unit: 90px;
+  --number: clamp(48px, calc(var(--digits, 1) * 1ch + 5px), 106px);
+  grid-template-columns: var(--button) var(--number) var(--button) var(--unit);
+  width: max-content;
+  flex: none;
   margin-left: auto;
   background: #f6f6f9;
-  display: flex;
+  display: grid;
   align-items: center;
   height: 56px;
   border-radius: 16px;
@@ -451,7 +458,6 @@ body:not(.regular) :is(.units, #summary) {
 .combined > button:nth-child(3):before {
   content: "+";
 }
-.combined .quantity,
 .standard-row .counter input {
   width: auto;
   field-sizing: content;
@@ -463,8 +469,17 @@ body:not(.regular) :is(.units, #summary) {
 .standard-row .counter {
   flex: 0 0 auto;
 }
+.combined .quantity {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+}
+.combined .picker {
+  width: var(--unit);
+}
 .combined .trigger {
-  width: 90px;
+  width: 100%;
   justify-content: space-between;
   padding: 0 10px 0 14px;
   border-left: 1px solid #ececf2;
@@ -503,14 +518,14 @@ body:not(.regular) :is(.units, #summary) {
   }
 }
 @media (max-width: 370px) {
-  .combined > button {
-    flex-basis: 32px;
+  .combined {
+    --button: 32px;
+    --unit: 76px;
+    --number: clamp(36px, calc(var(--digits, 1) * 1ch + 5px), 62px);
   }
   .combined .trigger {
-    width: 76px;
     padding: 0 6px;
   }
-  .combined .quantity,
   .standard-row .counter input {
     min-width: 36px;
     max-width: 84px;
@@ -541,9 +556,46 @@ body:not(.regular) :is(.units, #summary) {
   pointer-events: auto !important;
 }
 @supports not (field-sizing: content) {
-  .count input,
-  .combined .quantity {
+  .count input {
     width: calc(var(--digits, 1) * 1ch + 6px);
   }
 }
-.desktop #root, #toolbar {width:100%}
+.desktop #root,
+#toolbar {
+  width: 100%;
+}
+
+.regular .choices {
+  width: 200px;
+  font-size: 15px;
+  box-shadow:
+    0 3px 8px #0000001f,
+    0 3px 1px #0000000a;
+}
+.regular .choices button {
+  height: 40px;
+  color: #30313d;
+  padding: 0 32px 0 8px;
+}
+.regular .choices button + button {
+  margin-top: 4px;
+}
+.regular .choices button[aria-pressed="true"]:not(:hover) {
+  background: white;
+}
+.regular .choices button[aria-pressed="true"]:after {
+  font-size: 20px;
+  right: 8px;
+}
+.regular .line > .pick[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 1px #30313d;
+}
+.regular .line > .pick[aria-expanded="true"]:after {
+  transform: rotate(225deg);
+  top: 18px;
+}
+@media (min-width: 371px) and (max-width: 389px) {
+  .combined {
+    --number: clamp(48px, calc(var(--digits, 1) * 1ch + 5px), 96px);
+  }
+}

@@ -1,4 +1,4 @@
-import { React, DOM, Mobile, Picker } from "./mobile.js";
+import { React, DOM, Mobile, Picker } from "./mobile.js?v=6";
 const phone = document.querySelector("#phone");
 const phoneRoot = DOM.createRoot(phone);
 const narrow = matchMedia(
@@ -13,6 +13,7 @@ const root = document.querySelector("#root");
 
 let popup;
 function close() {
+  popup?.anchor?.setAttribute("aria-expanded", "false");
   if (popup?.compact) popup.dismiss();
   else popup?.remove();
   popup = null;
@@ -20,7 +21,11 @@ function close() {
 document.addEventListener(
   "pointerdown",
   (e) => {
-    if (!popup?.contains(e.target)) close();
+    if (
+      !popup?.contains(e.target) &&
+      popup?.anchor !== e.target.closest(".pick")
+    )
+      close();
   },
   true,
 );
@@ -40,7 +45,8 @@ window.expandPicker = function (
   if (compact) return wheelPicker(anchor, items, index, select);
   const box = (popup = document.createElement("div"));
   box.className = "choices " + align;
-  const step = mobile() ? 44 : 36;
+  const step = mobile() || standard ? 44 : 36;
+  anchor.setAttribute("aria-expanded", "true");
   const r = anchor.getBoundingClientRect();
   let current = index;
   const buttons = items.map((item, i) => {
@@ -79,15 +85,24 @@ window.expandPicker = function (
         5,
         Math.min(
           innerWidth - box.offsetWidth - 5,
-          align === "right" ? r.right - box.offsetWidth + 6 : r.left - 10,
+          standard
+            ? r.left
+            : align === "right"
+              ? r.right - box.offsetWidth + 6
+              : r.left - 10,
         ),
       ) + "px";
     box.scrollTop = (current - above) * step;
     if (!mobile()) {
-      const height = Math.min(innerHeight - 16, items.length * step + 16);
+      const height = Math.min(
+        innerHeight - 16,
+        items.length * step + (standard ? 12 : 16),
+      );
       box.style.height = height + "px";
       const desired = standard
-        ? r.bottom + 4
+        ? r.bottom + height + 12 <= innerHeight || r.top < height + 12
+          ? r.bottom + 4
+          : r.top - height - 4
         : r.top + (r.height - step) / 2 - 8 - current * step;
       box.style.top =
         Math.max(8, Math.min(innerHeight - height - 8, desired)) + "px";
@@ -100,6 +115,7 @@ window.expandPicker = function (
       "px";
   }
   position();
+  if (standard) box.style.transformOrigin = "top left";
   box.move = (dir) => {
     current = Math.min(items.length - 1, Math.max(0, current + dir));
     select(current);
@@ -279,7 +295,21 @@ function desktop() {
       money(total + (standard ? fee : 0)) +
       " ₽<small>9 позиций</small>";
   }
-  root.refresh = update;
+  function resizeCounters() {
+    if (!standard || mobile()) return;
+    const growth = Math.max(
+      0,
+      ...Array.from(
+        rows.querySelectorAll(".count"),
+        (el) => el.getBoundingClientRect().width - 88,
+      ),
+    );
+    rows.style.setProperty("--growth", growth + "px");
+  }
+  root.refresh = () => {
+    update();
+    resizeCounters();
+  };
   codes.forEach((code, i) => {
     const row = document.createElement("div");
     row.className = "line";
@@ -301,6 +331,7 @@ function desktop() {
     qty.style.setProperty("--digits", qty.value.length);
     price.oninput = qty.oninput = () => {
       qty.style.setProperty("--digits", qty.value.length);
+      resizeCounters();
       calculate();
     };
     price.onblur = () => (price.value = money(num(price.value)));
@@ -323,8 +354,20 @@ function desktop() {
         btn.title = list[n];
       }
       set(i);
-      btn.open = (compact) =>
-        expandPicker(btn, list, idx, set, "left", compact);
+      btn.open = (compact) => {
+        if (!standard)
+          return expandPicker(btn, list, idx, set, "left", compact);
+        if (popup?.anchor === btn) return close();
+        const order = k
+          ? units.map((_, n) => n)
+          : [1, 2, 6, 7, 5, 0, 4, 3, 11, 10, 8, 9];
+        expandPicker(
+          btn,
+          order.map((n) => list[n]),
+          order.indexOf(idx),
+          (n) => set(order[n]),
+        );
+      };
       btn.onclick = () => btn.open(false);
     });
   });
