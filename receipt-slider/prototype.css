@@ -546,3 +546,4 @@ body:not(.regular) :is(.units, #summary) {
     width: calc(var(--digits, 1) * 1ch + 6px);
   }
 }
+.desktop #root, #toolbar {width:100%}
